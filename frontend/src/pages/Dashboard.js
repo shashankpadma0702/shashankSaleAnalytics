@@ -90,6 +90,46 @@ export default function Dashboard() {
     loadHistory();
   }, []);
 
+  // Sample data fallback for development
+  useEffect(() => {
+    // If API is not responding, use sample data for development
+    if (process.env.NODE_ENV === 'development' && history.length === 0 && !loading) {
+      console.log("Using sample data for development");
+      const sampleReport = {
+        totalOrders: 150,
+        totalRevenue: 250000,
+        avgOrderValue: 1666.67,
+        regionWiseStats: [
+          { _id: 'North', revenue: 125000 },
+          { _id: 'South', revenue: 98000 },
+          { _id: 'East', revenue: 75000 },
+          { _id: 'West', revenue: 145000 }
+        ],
+        categoryWiseStats: [
+          { _id: 'Electronics', revenue: 185000 },
+          { _id: 'Clothing', revenue: 92000 },
+          { _id: 'Home Goods', revenue: 78000 }
+        ]
+      };
+      
+      const sampleHistory = [
+        { _id: '1', reportDate: '2025-09-19', startDate: '2025-09-20', endDate: '2025-09-17', totalRevenue: 125000 },
+        { _id: '2', reportDate: '2025-09-19', startDate: '2025-09-21', endDate: '2025-09-17', totalRevenue: 98000 },
+        { _id: '3', reportDate: '2025-09-18', startDate: '2025-09-22', endDate: '2025-09-18', totalRevenue: 75000 },
+        { _id: '4', reportDate: '2025-09-18', startDate: '2025-09-23', endDate: '2025-09-15', totalRevenue: 145000 },
+        { _id: '5', reportDate: '2025-09-17', startDate: '2025-09-24', endDate: '2025-09-15', totalRevenue: 68000 },
+        { _id: '6', reportDate: '2025-09-17', startDate: '2025-09-25', endDate: '2025-09-15', totalRevenue: 92000 },
+        { _id: '7', reportDate: '2025-09-16', startDate: '2025-09-26', endDate: '2025-09-16', totalRevenue: 78000 },
+        { _id: '8', reportDate: '2025-09-16', startDate: '2025-09-27', endDate: '2025-09-16', totalRevenue: 42000 },
+        { _id: '9', reportDate: '2025-09-15', startDate: '2025-09-28', endDate: '2025-09-16', totalRevenue: 65000 },
+        { _id: '10', reportDate: '2025-09-15', startDate: '2025-09-29', endDate: '2025-09-16', totalRevenue: 110000 }
+      ];
+      
+      setReport(sampleReport);
+      setHistory(sampleHistory);
+    }
+  }, [history.length, loading]);
+
   return (
     <div className="dashboard-container">
       <header className="dashboard-header">
