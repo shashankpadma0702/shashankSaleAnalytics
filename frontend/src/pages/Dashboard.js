@@ -11,9 +11,10 @@ export default function Dashboard() {
   const [endDate, setEndDate] = useState('');
   const [report, setReport] = useState(null);
   const [history, setHistory] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [dateError, setDateError] = useState('');
+  const [apiError, setApiError] = useState('');
 
   const validateDates = () => {
     if (!startDate || !endDate) {
@@ -33,11 +34,13 @@ export default function Dashboard() {
   const loadHistory = async () => {
     try {
       setLoading(true);
+      setApiError('');
       const { data } = await fetchReports();
       setHistory(data);
       if (data.length > 0) setReport(data[0]);
     } catch (error) {
       console.error('Failed to load report history:', error);
+      setApiError('Failed to load report history. Please check your connection.');
     } finally {
       setLoading(false);
     }
@@ -48,12 +51,13 @@ export default function Dashboard() {
     
     try {
       setLoading(true);
+      setApiError('');
       const { data } = await generateReport({ startDate, endDate });
       setReport(data);
-      loadHistory();
+      loadHistory(); // Refresh history after generating new report
     } catch (error) {
       console.error('Failed to generate report:', error);
-      alert('Failed to generate report. Please try again.');
+      setApiError('Failed to generate report. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -68,7 +72,7 @@ export default function Dashboard() {
     // Simple export implementation
     const csvContent = [
       ['Report Date', 'Start Date', 'End Date', 'Revenue'],
-      ...history.map(r => [r.reportDate, r.start, r.end, r.revenue])
+      ...history.map(r => [r.reportDate, r.startDate, r.endDate, r.totalRevenue])
     ].map(row => row.join(',')).join('\n');
     
     const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -89,9 +93,9 @@ export default function Dashboard() {
   return (
     <div className="dashboard-container">
       <header className="dashboard-header">
-         <h1>
-        <span className="main-heading">📊</span>
-        Sales Analytics Dashboard
+        <h1>
+          <span className="main-heading">📊</span>
+          Sales Analytics Dashboard
         </h1>
         <p>Track and analyze your sales performance</p>
       </header>
@@ -113,18 +117,18 @@ export default function Dashboard() {
             >
               {loading ? (
                 <>
-                  <i className="fas fa-spinner fa-spin"></i>
+                  <span className="spinner"></span>
                   Generating...
                 </>
               ) : (
                 <>
-                  <i className="fas fa-sync-alt"></i>
+                  <span className="icon">🔄</span>
                   Generate Report
                 </>
               )}
             </button>
             <button className="export-btn" onClick={exportReport} disabled={!report}>
-              <i className="fas fa-download"></i>
+              <span className="icon">📥</span>
               Export Report
             </button>
           </div>
@@ -135,70 +139,81 @@ export default function Dashboard() {
             className={activeTab === 'overview' ? 'tab active' : 'tab'}
             onClick={() => setActiveTab('overview')}
           >
-            <i className="fas fa-home"></i>
+            <span className="icon">🏠</span>
             Overview
           </button>
           <button 
             className={activeTab === 'reports' ? 'tab active' : 'tab'}
             onClick={() => setActiveTab('reports')}
           >
-            <i className="fas fa-file-alt"></i>
+            <span className="icon">📋</span>
             Report History
           </button>
           <button 
             className={activeTab === 'analytics' ? 'tab active' : 'tab'}
             onClick={() => setActiveTab('analytics')}
           >
-            <i className="fas fa-chart-bar"></i>
+            <span className="icon">📈</span>
             Advanced Analytics
           </button>
         </div>
       </div>
 
-      {activeTab === 'overview' && (
+      {apiError && <div className="api-error">{apiError}</div>}
+
+      {loading ? (
+        <div className="loading-container">
+          <div className="spinner"></div>
+          <p>Loading dashboard data...</p>
+        </div>
+      ) : (
         <>
-          <DashboardCards report={report} loading={loading} />
-          <div className="charts-section">
-            <Charts report={report} />
-          </div>
-        </>
-      )}
+          {activeTab === 'overview' && (
+            <>
+              <DashboardCards report={report} />
+              <div className="charts-section">
+                <Charts report={report} />
+              </div>
+            </>
+          )}
 
-      {activeTab === 'reports' && (
-        <div className="reports-section">
-          <div className="section-header">
-            <h2>
-              <i className="fas fa-history"></i>
-              Report History
-            </h2>
-            <div className="results-count">
-              {history.length} report{history.length !== 1 ? 's' : ''} found
+          {activeTab === 'reports' && (
+            <div className="reports-section">
+              <div className="section-header">
+                <h2>
+                  <span className="icon">📊</span>
+                  Report History
+                </h2>
+                <div className="results-count">
+                  {history.length} report{history.length !== 1 ? 's' : ''} found
+                </div>
+              </div>
+              <ReportsTable reports={history} />
             </div>
-          </div>
-          <ReportsTable reports={history} />
-        </div>
-      )}
+          )}
 
-      {activeTab === 'analytics' && (
-        <div className="analytics-section">
-          <div className="section-header">
-            <h2>
-              <i className="fas fa-chart-pie"></i>
-              Advanced Analytics
-            </h2>
-            <p>Detailed analysis of sales performance metrics</p>
-          </div>
-          <div className="placeholder-content">
-            <i className="fas fa-chart-area"></i>
-            <h3>Advanced Analytics Coming Soon</h3>
-            <p>This section will include detailed analytics, trend analysis, and predictive insights.</p>
-          </div>
-        </div>
+          {activeTab === 'analytics' && (
+            <div className="analytics-section">
+              <div className="section-header">
+                <h2>
+                  <span className="icon">🔍</span>
+                  Advanced Analytics
+                </h2>
+                <p>Detailed analysis of sales performance metrics</p>
+              </div>
+              <div className="placeholder-content">
+                <span className="icon">🚧</span>
+                <h3>Advanced Analytics Coming Soon</h3>
+                <p>This section will include detailed analytics, trend analysis, and predictive insights.</p>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       <footer className="dashboard-footer">
         <p>Last updated: {new Date().toLocaleString()}</p>
-        <p>Sales Analytics Dashboard v1.2 • © 2023 Your Company</p>
+        <p>Sales Analytics Dashboard v1.2 • © 2025 Your Company</p>
       </footer>
     </div>
   );
