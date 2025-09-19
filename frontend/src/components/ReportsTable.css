@@ -1,0 +1,56 @@
+/* Reports Table */
+.reports-table-container {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  padding: 20px;
+  margin-top: 30px;
+  overflow-x: auto;
+}
+
+.reports-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.reports-table th {
+  background-color: #f8f9fa;
+  padding: 12px 15px;
+  text-align: left;
+  font-weight: 600;
+  color: #2c3e50;
+  border-bottom: 2px solid #eee;
+}
+
+.reports-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.reports-table tr:hover {
+  background-color: #f8f9fa;
+}
+
+.reports-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Custom scrollbar for table */
+.reports-table-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.reports-table-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.reports-table-container::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 10px;
+}
+
+.reports-table-container::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}

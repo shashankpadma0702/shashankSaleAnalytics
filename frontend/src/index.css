@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f5f7fa;
+}
+
+h1 {
+  color: #1a73e8;
+  text-align: center;
+  margin-top: 2rem;
+}
+
